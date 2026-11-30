@@ -1,0 +1,54 @@
+server:
+  port: ${PORT:8080}
+spring:
+  mvc.problemdetails.enabled: true
+  application.name: delivery-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/delivery_db}
+    username: ${DATABASE_USER:delivery}
+    password: ${DATABASE_PASSWORD:delivery}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    properties:
+      spring.json.type.mapping: >-
+        Delivery.DeliveryDraftedIntegrationEvent:com.algaworks.algadispatch.delivery.application.delivery.integration.DeliveryDraftedIntegrationEvent,
+        Delivery.DeliveryPublishedIntegrationEvent:com.algaworks.algadispatch.delivery.application.delivery.integration.DeliveryPublishedIntegrationEvent,
+        Delivery.DeliveryDestinationUpdatedIntegrationEvent:com.algaworks.algadispatch.delivery.application.delivery.integration.DeliveryDestinationUpdatedIntegrationEvent
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      properties:
+        enable.idempotence: true
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 30000
+        max.block.ms: 10000
+      acks: all
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+  jackson.deserialization.fail-on-unknown-properties: true
+quote:
+  base-url: ${QUOTE_BASE_URL:http://localhost:8081}
+  timeout: ${QUOTE_TIMEOUT:3s}
+
+
+app.messaging.kafka:
+  delivery-events-topic-name: ${DISPATCH_EVENTS_TOPIC:dispatch.deliveries.v1}
+  partitions: ${DISPATCH_TOPIC_PARTITIONS:3}
+  replicas: ${DISPATCH_TOPIC_REPLICAS:1}
+  min-isr: ${DISPATCH_TOPIC_MIN_ISR:1}
+
+
+spring.cache.type: redis
+spring.cache.cache-names: service-areas
+spring.data.redis.host: ${REDIS_HOST:localhost}
+spring.data.redis.timeout: 1s
+
+app.messaging.outbox:
+  dispatcher.enabled: true
+  poll-interval: ${outbox.delay-ms:100}ms
+  batch-size: 32
+  send-timeout: 35s
+  backoff: 5s
+  max-attempts: 10
+  batch-deadline: 3m

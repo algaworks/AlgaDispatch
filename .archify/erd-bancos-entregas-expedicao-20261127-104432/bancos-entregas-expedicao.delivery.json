@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5a5da6e8-347b-485e-b0d1-29943304fc99",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\erd-bancos-entregas-expedicao-20261127-104432\\candidate.json",
+  "output": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\erd-bancos-entregas-expedicao-20261127-104432\\bancos-entregas-expedicao.html",
+  "specification": {
+    "sha256": "427cbdf89a704cdc06f7e20a5996e12f89d1d1566860505c1cbbe94385450545",
+    "bytes": 44472
+  },
+  "artifact": {
+    "sha256": "48b93d2a8d0d261d2ab46295e7751532627cae01e85623386fc64a5fc0bb5e1d",
+    "bytes": 876070
+  }
+}

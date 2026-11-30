@@ -1,0 +1,301 @@
+openapi: 3.1.1
+info:
+  title: AlgaDispatch Lab
+  version: 0.1.0
+  description: Contrato HTTP da central de expedição do AlgaDispatch Lab.
+servers:
+  - url: http://localhost:8080
+    description: delivery-api
+tags:
+  - name: Entregas
+    description: Criação, consulta, atualização e publicação de entregas.
+  - name: Cotações
+    description: Cálculo de cotações de rotas na interface interna.
+  - name: Expedições
+    description: Consulta de atribuições de entregas na expedição.
+paths:
+  /service-areas/{prefix}:
+    get:
+      operationId: getServiceArea
+      tags: [Entregas]
+      summary: Consultar nome da área de atendimento pelo prefixo do CEP
+      parameters:
+        - name: prefix
+          in: path
+          required: true
+          schema: {type: string, pattern: '^[0-9]{2}$', example: '01'}
+      responses:
+        '200':
+          description: Área de atendimento, consultada no Redis ou PostgreSQL. Se o prefixo for válido e não estiver cadastrado, o campo name contém "Fora da área".
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [postalPrefix, name]
+                properties:
+                  postalPrefix: {type: string}
+                  name: {type: string}
+        '400': {$ref: '#/components/responses/Problem'}
+  /deliveries:
+    get:
+      operationId: listDeliveries
+      tags: [Entregas]
+      summary: Listar entregas da mais recente para a mais antiga
+      parameters:
+        - name: limit
+          in: query
+          schema: {type: integer, minimum: 1, maximum: 20, default: 20}
+        - name: postalCode
+          in: query
+          description: Filtra pelo prefixo do CEP de destino, com um a oito dígitos. Mantenha o mesmo filtro ao paginar.
+          schema: {type: string, pattern: '^[0-9]{1,8}$', example: '01002'}
+        - name: cursor
+          in: query
+          description: Cursor da página anterior. Retorna apenas IDs menores que este UUID.
+          schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Página em ordem decrescente de UUIDv7, inclusive entre IDs do mesmo milissegundo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    maxItems: 20
+                    items: {$ref: '#/components/schemas/Delivery'}
+                  nextCursor:
+                    type: [string, 'null']
+                    format: uuid
+                    description: ID do último item quando há outra página. Nulo ao final.
+        '400': {$ref: '#/components/responses/Problem'}
+    post:
+      operationId: createDelivery
+      tags: [Entregas]
+      summary: Criar rascunho com cotação
+      requestBody:
+        $ref: '#/components/requestBodies/Route'
+      responses:
+        '201':
+          description: Rascunho criado
+          headers:
+            Location:
+              schema: {type: string, format: uri-reference}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Delivery'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
+        '504': {$ref: '#/components/responses/Problem'}
+  /deliveries/{deliveryId}:
+    parameters:
+      - $ref: '#/components/parameters/DeliveryId'
+    get:
+      operationId: getDelivery
+      tags: [Entregas]
+      summary: Consultar a visão da API
+      responses:
+        '200': {$ref: '#/components/responses/Delivery'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+  /deliveries/{deliveryId}/destination:
+    parameters:
+      - $ref: '#/components/parameters/DeliveryId'
+    put:
+      operationId: updateDeliveryDestination
+      tags: [Entregas]
+      summary: Corrigir destino e recalcular a cotação
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Address'}
+            example: {postalCode: '01002000', addressLine: Destino corrigido}
+      responses:
+        '200': {$ref: '#/components/responses/Delivery'}
+        '202': {$ref: '#/components/responses/AcceptedDelivery'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '503': {$ref: '#/components/responses/Problem'}
+        '504': {$ref: '#/components/responses/Problem'}
+  /deliveries/{deliveryId}/publication:
+    parameters:
+      - $ref: '#/components/parameters/DeliveryId'
+    post:
+      operationId: publishDelivery
+      tags: [Entregas]
+      summary: Publicar para a expedição
+      responses:
+        '200': {$ref: '#/components/responses/Delivery'}
+        '202': {$ref: '#/components/responses/AcceptedDelivery'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+  /quotes:
+    servers:
+      - url: http://localhost:8081
+        description: route-quote (interface interna)
+    post:
+      operationId: calculateQuote
+      tags: [Cotações]
+      summary: Calcular cotação para a rota
+      requestBody:
+        $ref: '#/components/requestBodies/Route'
+      responses:
+        '200':
+          description: Preço em centavos de BRL e prazo estimado em minutos
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Quote'}
+        '400': {$ref: '#/components/responses/Problem'}
+  /dispatches:
+    servers:
+      - url: http://localhost:8082
+        description: dispatch-worker
+    get:
+      operationId: listDispatches
+      tags: [Expedições]
+      summary: Consultar atribuições em lote
+      parameters:
+        - name: deliveryIds
+          in: query
+          description: Repita o parâmetro para cada ID a consultar.
+          required: true
+          style: form
+          explode: true
+          schema:
+            type: array
+            minItems: 1
+            maxItems: 20
+            items: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Atribuições encontradas para os IDs solicitados, em ordem indeterminada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    maxItems: 20
+                    items: {$ref: '#/components/schemas/Dispatch'}
+        '400': {$ref: '#/components/responses/Problem'}
+  /dispatches/{deliveryId}:
+    servers:
+      - url: http://localhost:8082
+        description: dispatch-worker
+    parameters:
+      - $ref: '#/components/parameters/DeliveryId'
+    get:
+      operationId: getDispatch
+      tags: [Expedições]
+      summary: Consultar a última revisão aplicada na expedição
+      responses:
+        '200':
+          description: Atribuição existente
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Dispatch'}
+        '400': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+components:
+  parameters:
+    DeliveryId:
+      name: deliveryId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  requestBodies:
+    Route:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Route'}
+          example:
+            origin: {postalCode: '01001000', addressLine: Origem de teste}
+            destination: {postalCode: '02002000', addressLine: Destino de teste}
+  responses:
+    Delivery:
+      description: Estado atual da entrega na API
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Delivery'}
+    AcceptedDelivery:
+      description: Entrega e intenção de publicar gravadas. A revisão pode ainda não estar na expedição.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Delivery'}
+    Problem:
+      description: Erro da operação. O código HTTP indica a categoria.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+  schemas:
+    Address:
+      type: object
+      additionalProperties: false
+      required: [postalCode, addressLine]
+      properties:
+        postalCode: {type: string, pattern: '^[0-9]{8}$'}
+        addressLine: {type: string, minLength: 1, maxLength: 200, pattern: '\S'}
+    Route:
+      type: object
+      additionalProperties: false
+      required: [origin, destination]
+      properties:
+        origin: {$ref: '#/components/schemas/Address'}
+        destination: {$ref: '#/components/schemas/Address'}
+    Quote:
+      type: object
+      required: [priceCents, estimatedMinutes]
+      properties:
+        priceCents: {type: integer, minimum: 1}
+        estimatedMinutes: {type: integer, minimum: 1}
+    Delivery:
+      type: object
+      required: [deliveryId, status, revision, origin, destination, quote]
+      properties:
+        deliveryId: {type: string, format: uuid}
+        status: {enum: [DRAFT, PUBLISHED]}
+        revision:
+          type: integer
+          minimum: 0
+          description: Zero em rascunho; revisão de integração a partir de 1 após publicar.
+        origin: {$ref: '#/components/schemas/Address'}
+        destination: {$ref: '#/components/schemas/Address'}
+        quote: {$ref: '#/components/schemas/Quote'}
+      if:
+        properties:
+          status: {const: DRAFT}
+      then:
+        properties:
+          revision: {const: 0}
+      else:
+        properties:
+          revision: {minimum: 1}
+    Dispatch:
+      type: object
+      required: [deliveryId, courierId, courierName, appliedRevision, destination, assignedAt]
+      properties:
+        deliveryId: {type: string, format: uuid}
+        courierId: {type: string, minLength: 1}
+        courierName: {type: string, minLength: 1, example: Mariana Costa}
+        appliedRevision: {type: integer, minimum: 1}
+        destination: {$ref: '#/components/schemas/Address'}
+        assignedAt:
+          type: string
+          format: date-time
+          description: Instante da atribuição original, preservado em atualizações.
+    Problem:
+      type: object
+      required: [title, status]
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string}
+        status: {type: integer, minimum: 400, maximum: 599}
+        detail: {type: string}

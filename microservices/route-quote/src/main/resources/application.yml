@@ -1,0 +1,6 @@
+server.port: ${PORT:8081}
+spring:
+  mvc.problemdetails.enabled: true
+  application.name: route-quote
+  jackson.deserialization.fail-on-unknown-properties: true
+lab.quote.provider.mode: http

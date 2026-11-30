@@ -1,0 +1,237 @@
+asyncapi: 3.0.0
+info:
+  title: Eventos de entrega consumidos pela expedição
+  version: 1.0.0
+  description: >
+    Contrato Kafka do dispatch-worker. O delivery-api grava um evento de integração por
+    evento de domínio na mesma transação da entrega e o relay da outbox o publica.
+defaultContentType: application/json
+servers:
+  local:
+    host: localhost:9092
+    protocol: kafka
+    description: Broker do laboratório acessível pelo host.
+channels:
+  deliveryEvents:
+    address: dispatch.deliveries.v1
+    description: >
+      Eventos publicados pelo delivery-api. Mensagens da mesma entrega usam a mesma chave.
+      O relay pode reenviar uma mensagem com o mesmo eventId.
+    servers:
+      - $ref: '#/servers/local'
+    messages:
+      deliveryDrafted:
+        $ref: '#/components/messages/DeliveryDraftedIntegrationEvent'
+      deliveryPublished:
+        $ref: '#/components/messages/DeliveryPublishedIntegrationEvent'
+      deliveryDestinationUpdated:
+        $ref: '#/components/messages/DeliveryDestinationUpdatedIntegrationEvent'
+  deliveryEventsDlt:
+    address: dispatch-worker.dlt.dispatch.deliveries.v1
+    description: Mensagens recusadas pelo dispatch-worker, na partição correspondente à original.
+    servers:
+      - $ref: '#/servers/local'
+    messages:
+      rejectedDeliveryEvent:
+        $ref: '#/components/messages/RejectedDeliveryEvent'
+operations:
+  receiveDeliveryEvents:
+    action: receive
+    channel:
+      $ref: '#/channels/deliveryEvents'
+    bindings:
+      kafka:
+        bindingVersion: '0.5.0'
+        groupId:
+          type: string
+          const: dispatch-worker
+  sendRejectedDeliveryEvent:
+    action: send
+    channel:
+      $ref: '#/channels/deliveryEventsDlt'
+    description: Publica após uma falha permanente ou após esgotar as tentativas.
+components:
+  messageBindings:
+    deliveryKey:
+      kafka:
+        bindingVersion: '0.5.0'
+        key:
+          type: string
+          format: uuid
+          description: Igual ao deliveryId do payload.
+  messages:
+    DeliveryDraftedIntegrationEvent:
+      summary: Um rascunho de entrega foi criado.
+      description: O dispatch-worker confirma a mensagem. A publicação posterior inicia a atribuição.
+      bindings:
+        $ref: '#/components/messageBindings/deliveryKey'
+      headers:
+        type: object
+        required: [__TypeId__, idempotency-key]
+        properties:
+          __TypeId__:
+            type: string
+            const: Delivery.DeliveryDraftedIntegrationEvent
+          idempotency-key:
+            $ref: '#/components/schemas/IdempotencyKey'
+          traceparent:
+            $ref: '#/components/schemas/Traceparent'
+          tracestate:
+            $ref: '#/components/schemas/Tracestate'
+      payload:
+        type: object
+        additionalProperties: false
+        required: [eventId, deliveryId, occurredAt]
+        properties:
+          eventId:
+            $ref: '#/components/schemas/EventId'
+          deliveryId:
+            $ref: '#/components/schemas/DeliveryId'
+          occurredAt:
+            $ref: '#/components/schemas/OccurredAt'
+      examples:
+        - headers:
+            __TypeId__: Delivery.DeliveryDraftedIntegrationEvent
+            idempotency-key: 9a280aff-672a-4aae-80cf-b42ded7968c3
+          payload:
+            eventId: 9a280aff-672a-4aae-80cf-b42ded7968c3
+            deliveryId: 5f24016a-4de7-468e-ad63-cdc3150f9cb4
+            occurredAt: '2026-11-13T14:29:00Z'
+    DeliveryPublishedIntegrationEvent:
+      summary: Uma entrega foi publicada para expedição.
+      description: Cria a atribuição da entrega com o destino da revisão 1.
+      bindings:
+        $ref: '#/components/messageBindings/deliveryKey'
+      headers:
+        type: object
+        required: [__TypeId__, idempotency-key]
+        properties:
+          __TypeId__:
+            type: string
+            const: Delivery.DeliveryPublishedIntegrationEvent
+          idempotency-key:
+            $ref: '#/components/schemas/IdempotencyKey'
+          traceparent:
+            $ref: '#/components/schemas/Traceparent'
+          tracestate:
+            $ref: '#/components/schemas/Tracestate'
+      payload:
+        type: object
+        additionalProperties: false
+        required: [eventId, deliveryId, occurredAt, revision, destination]
+        properties:
+          eventId:
+            $ref: '#/components/schemas/EventId'
+          deliveryId:
+            $ref: '#/components/schemas/DeliveryId'
+          occurredAt:
+            $ref: '#/components/schemas/OccurredAt'
+          revision:
+            type: integer
+            const: 1
+          destination:
+            $ref: '#/components/schemas/Destination'
+      examples:
+        - headers:
+            __TypeId__: Delivery.DeliveryPublishedIntegrationEvent
+            idempotency-key: b6987cbc-b462-4899-b4ac-d51361ca4e61
+          payload:
+            eventId: b6987cbc-b462-4899-b4ac-d51361ca4e61
+            deliveryId: 5f24016a-4de7-468e-ad63-cdc3150f9cb4
+            occurredAt: '2026-11-13T14:30:00Z'
+            revision: 1
+            destination:
+              postalCode: '02002000'
+              addressLine: Rua de teste, 20
+    DeliveryDestinationUpdatedIntegrationEvent:
+      summary: O destino de uma entrega publicada foi alterado.
+      description: Aplica a revisão se ela for mais recente e preserva o entregador.
+      bindings:
+        $ref: '#/components/messageBindings/deliveryKey'
+      headers:
+        type: object
+        required: [__TypeId__, idempotency-key]
+        properties:
+          __TypeId__:
+            type: string
+            const: Delivery.DeliveryDestinationUpdatedIntegrationEvent
+          idempotency-key:
+            $ref: '#/components/schemas/IdempotencyKey'
+          traceparent:
+            $ref: '#/components/schemas/Traceparent'
+          tracestate:
+            $ref: '#/components/schemas/Tracestate'
+      payload:
+        type: object
+        additionalProperties: false
+        required: [eventId, deliveryId, occurredAt, revision, destination]
+        properties:
+          eventId:
+            $ref: '#/components/schemas/EventId'
+          deliveryId:
+            $ref: '#/components/schemas/DeliveryId'
+          occurredAt:
+            $ref: '#/components/schemas/OccurredAt'
+          revision:
+            type: integer
+            minimum: 2
+            maximum: 2147483647
+          destination:
+            $ref: '#/components/schemas/Destination'
+      examples:
+        - headers:
+            __TypeId__: Delivery.DeliveryDestinationUpdatedIntegrationEvent
+            idempotency-key: f0485585-c205-4d0a-87d9-8390bbdcbbef
+          payload:
+            eventId: f0485585-c205-4d0a-87d9-8390bbdcbbef
+            deliveryId: 5f24016a-4de7-468e-ad63-cdc3150f9cb4
+            occurredAt: '2026-11-13T14:31:00Z'
+            revision: 2
+            destination:
+              postalCode: '01002000'
+              addressLine: Rua de teste, 50
+    RejectedDeliveryEvent:
+      summary: Mensagem recusada pela expedição.
+      contentType: application/octet-stream
+      description: >
+        Preserva a chave original e inclui os headers Kafka de origem e erro.
+        Em falhas de desserialização, o valor contém os bytes originais.
+        Em falhas de processamento, o valor contém o DTO reserializado em JSON.
+      payload:
+        type: string
+        format: binary
+  schemas:
+    EventId:
+      type: string
+      format: uuid
+      description: Identificador da ocorrência, preservado nas reentregas.
+    DeliveryId:
+      type: string
+      format: uuid
+    OccurredAt:
+      type: string
+      format: date-time
+      description: Instante em UTC no qual o agregado registrou o evento.
+    IdempotencyKey:
+      type: string
+      format: uuid
+      description: Igual ao eventId do payload, codificado em UTF-8.
+    Traceparent:
+      type: string
+      description: Contexto de trace W3C.
+    Tracestate:
+      type: string
+      description: Estado opcional do trace W3C.
+    Destination:
+      type: object
+      additionalProperties: false
+      required: [postalCode, addressLine]
+      properties:
+        postalCode:
+          type: string
+          pattern: '^[0-9]{8}$'
+        addressLine:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: '\S'

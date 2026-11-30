@@ -1,0 +1,42 @@
+server:
+  port: ${PORT:8082}
+spring:
+  mvc.problemdetails.enabled: true
+  application.name: dispatch-worker
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5434/dispatch_db}
+    username: ${DATABASE_USER:dispatch}
+    password: ${DATABASE_PASSWORD:dispatch}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    properties:
+      spring.json.type.mapping: >-
+        Delivery.DeliveryDraftedIntegrationEvent:com.algaworks.algadispatch.dispatch.application.dispatch.integration.DeliveryDraftedIntegrationEvent,
+        Delivery.DeliveryPublishedIntegrationEvent:com.algaworks.algadispatch.dispatch.application.dispatch.integration.DeliveryPublishedIntegrationEvent,
+        Delivery.DeliveryDestinationUpdatedIntegrationEvent:com.algaworks.algadispatch.dispatch.application.dispatch.integration.DeliveryDestinationUpdatedIntegrationEvent
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        metadata.max.age.ms: 5000
+        session.timeout.ms: 6000
+        heartbeat.interval.ms: 2000
+        spring.deserializer.value.delegate.class: com.algaworks.algadispatch.dispatch.infrastructure.kafka.DeliveryIntegrationEventDeserializer
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 30000
+    listener:
+      ack-mode: manual_immediate
+      concurrency: ${DISPATCH_CONCURRENCY:1}
+app.messaging.kafka:
+  delivery-events-topic-name: ${DISPATCH_EVENTS_TOPIC:dispatch.deliveries.v1}
+  delivery-events-consumer-group: ${DISPATCH_EVENTS_GROUP:dispatch-worker}
+  dlt-partitions: ${DISPATCH_DLT_PARTITIONS:3}
+  dlt-replicas: ${DISPATCH_DLT_REPLICAS:1}
+  dlt-min-isr: ${DISPATCH_DLT_MIN_ISR:1}

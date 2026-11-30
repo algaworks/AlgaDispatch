@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "9634f1ff-fd96-4e82-b60a-2e6402bf990e",
+  "status": "current",
+  "command": "deliver",
+  "type": "class",
+  "input": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\class-modelo-dominio-20261127-104432\\candidate.json",
+  "output": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\class-modelo-dominio-20261127-104432\\modelo-dominio.html",
+  "specification": {
+    "sha256": "a32ae1c374de01fe51f219afcd1212d261b3b86c2aaefdd90b859af840844e4a",
+    "bytes": 42702
+  },
+  "artifact": {
+    "sha256": "6c88b10a9945f17fcebf82036592997b1cdd660aa89a73c40db9dad101a0247b",
+    "bytes": 864152
+  }
+}

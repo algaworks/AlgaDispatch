@@ -1,0 +1,10 @@
+.gradle/
+**/build/
+.idea/
+*.iml
+frontend/node_modules/
+frontend/dist/
+/out/
+.env
+.env.*
+!.env.example

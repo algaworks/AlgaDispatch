@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2b66c26d-965e-4e34-b5f6-1581cdb9771d",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\lifecycle-entrega-expedicao-20261127-104818\\candidate.json",
+  "output": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\lifecycle-entrega-expedicao-20261127-104818\\entrega-expedicao.html",
+  "specification": {
+    "sha256": "3f1d593aab664fb5373bfc5e419eb90229df6f1ba7173a745cc60b67a0c478e6",
+    "bytes": 39277
+  },
+  "artifact": {
+    "sha256": "7e83e776d58b079774c32383cd0fe302e3c04a1deae770c436431f7b91dea18b",
+    "bytes": 843019
+  }
+}

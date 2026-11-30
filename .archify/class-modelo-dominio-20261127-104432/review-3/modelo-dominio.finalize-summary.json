@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "class",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\class-modelo-dominio-20261127-104432\\candidate.json",
+    "sha256": "a32ae1c374de01fe51f219afcd1212d261b3b86c2aaefdd90b859af840844e4a",
+    "bytes": 42702
+  },
+  "artifact": {
+    "path": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\class-modelo-dominio-20261127-104432\\modelo-dominio.html",
+    "sha256": "6c88b10a9945f17fcebf82036592997b1cdd660aa89a73c40db9dad101a0247b",
+    "bytes": 864152
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\class-modelo-dominio-20261127-104432\\review-3\\modelo-dominio.finalize.json",
+    "summaryReceipt": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\class-modelo-dominio-20261127-104432\\review-3\\modelo-dominio.finalize-summary.json",
+    "browserCheckReceipt": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\class-modelo-dominio-20261127-104432\\review-3\\modelo-dominio.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.2",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.2",
+    "severity": "normal",
+    "summary": "Includes archify-pr in default installs, adds offline in-page update notices with Agent prompts, speeds slow update checks, and polishes PR diagrams.",
+    "checkedAt": "2026-11-27T13:36:01.512Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.2. A previous check at 2026-11-27T13:36:01.512Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.2. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:932d915f83fdbf44796cc6b20b085455a763491306e1b8dee92047e11dddc0ea"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5082,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

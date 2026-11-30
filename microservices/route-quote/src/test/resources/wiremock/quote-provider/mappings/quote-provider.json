@@ -1,0 +1,13 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "POST",
+    "urlPath": "/quotes",
+    "bodyPatterns": [{ "matchesJsonPath": "$.postalCode" }, { "matchesJsonPath": "$.attempt" }]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "priceCents": 1620, "estimatedMinutes": 25 }
+  }
+}

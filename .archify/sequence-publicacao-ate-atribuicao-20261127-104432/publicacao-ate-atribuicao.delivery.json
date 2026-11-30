@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5704e2f4-4486-4439-8351-fc0b846ac2cb",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\sequence-publicacao-ate-atribuicao-20261127-104432\\candidate.json",
+  "output": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\sequence-publicacao-ate-atribuicao-20261127-104432\\publicacao-ate-atribuicao.html",
+  "specification": {
+    "sha256": "6e19bd7c2ce7b4a0194c344042b259c6bea6578c58805bfddcb9c03b7da9f1ab",
+    "bytes": 43025
+  },
+  "artifact": {
+    "sha256": "e7ad6f237c8d1914e5a0dedfe568809c6366f3e6a29b51d65157146f7e88ded6",
+    "bytes": 855553
+  }
+}

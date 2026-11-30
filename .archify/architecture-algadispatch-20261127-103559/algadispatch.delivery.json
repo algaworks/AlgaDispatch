@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "21844c31-e369-45dd-8585-e77909ac4817",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\architecture-algadispatch-20261127-103559\\candidate.json",
+  "output": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\architecture-algadispatch-20261127-103559\\algadispatch.html",
+  "specification": {
+    "sha256": "6811281f9898f0644bd56a69a2072a7b8abcd56e948a47328bc9ce243b6203ba",
+    "bytes": 45422
+  },
+  "artifact": {
+    "sha256": "fa03579330f8a70ba5dab6a4209754e73b9e75aef38cc8cb829a96950efc40dd",
+    "bytes": 865911
+  }
+}

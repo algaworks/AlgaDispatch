@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\sequence-publicacao-ate-atribuicao-20261127-104432\\candidate.json",
+    "sha256": "6e19bd7c2ce7b4a0194c344042b259c6bea6578c58805bfddcb9c03b7da9f1ab",
+    "bytes": 43025
+  },
+  "artifact": {
+    "path": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\sequence-publicacao-ate-atribuicao-20261127-104432\\publicacao-ate-atribuicao.html",
+    "sha256": "e7ad6f237c8d1914e5a0dedfe568809c6366f3e6a29b51d65157146f7e88ded6",
+    "bytes": 855553
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\sequence-publicacao-ate-atribuicao-20261127-104432\\review-2\\publicacao-ate-atribuicao.finalize.json",
+    "summaryReceipt": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\sequence-publicacao-ate-atribuicao-20261127-104432\\review-2\\publicacao-ate-atribuicao.finalize-summary.json",
+    "browserCheckReceipt": "C:\\git\\algaworks\\ems\\AlgaDispatch-lab-inicial\\.archify\\sequence-publicacao-ate-atribuicao-20261127-104432\\review-2\\publicacao-ate-atribuicao.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.2",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.2",
+    "severity": "normal",
+    "summary": "Includes archify-pr in default installs, adds offline in-page update notices with Agent prompts, speeds slow update checks, and polishes PR diagrams.",
+    "checkedAt": "2026-11-27T13:36:01.512Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.2. A previous check at 2026-11-27T13:36:01.512Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.2. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:932d915f83fdbf44796cc6b20b085455a763491306e1b8dee92047e11dddc0ea"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6675,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}
