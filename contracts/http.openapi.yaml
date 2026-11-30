@@ -5,7 +5,11 @@ info:
   description: Contrato HTTP da central de expedição do AlgaDispatch Lab.
 servers:
   - url: http://localhost:8080
-    description: delivery-api
+    description: delivery-api-load-balanced
+  - url: http://localhost:8081
+    description: route-quote
+  - url: http://localhost:8082
+    description: dispatch-worker
 tags:
   - name: Entregas
     description: Criação, consulta, atualização e publicação de entregas.
@@ -15,6 +19,9 @@ tags:
     description: Consulta de atribuições de entregas na expedição.
 paths:
   /service-areas/{prefix}:
+    servers:
+      - url: http://localhost:8080
+        description: delivery-api
     get:
       operationId: getServiceArea
       tags: [Entregas]
@@ -37,6 +44,9 @@ paths:
                   name: {type: string}
         '400': {$ref: '#/components/responses/Problem'}
   /deliveries:
+    servers:
+      - url: http://localhost:8080
+        description: delivery-api
     get:
       operationId: listDeliveries
       tags: [Entregas]
@@ -90,6 +100,9 @@ paths:
         '503': {$ref: '#/components/responses/Problem'}
         '504': {$ref: '#/components/responses/Problem'}
   /deliveries/{deliveryId}:
+    servers:
+      - url: http://localhost:8080
+        description: delivery-api-load-balanced
     parameters:
       - $ref: '#/components/parameters/DeliveryId'
     get:
@@ -101,6 +114,9 @@ paths:
         '400': {$ref: '#/components/responses/Problem'}
         '404': {$ref: '#/components/responses/Problem'}
   /deliveries/{deliveryId}/destination:
+    servers:
+      - url: http://localhost:8080
+        description: delivery-api-load-balanced
     parameters:
       - $ref: '#/components/parameters/DeliveryId'
     put:
@@ -122,6 +138,9 @@ paths:
         '503': {$ref: '#/components/responses/Problem'}
         '504': {$ref: '#/components/responses/Problem'}
   /deliveries/{deliveryId}/publication:
+    servers:
+      - url: http://localhost:8080
+        description: delivery-api-load-balanced
     parameters:
       - $ref: '#/components/parameters/DeliveryId'
     post:
@@ -137,7 +156,7 @@ paths:
   /quotes:
     servers:
       - url: http://localhost:8081
-        description: route-quote (interface interna)
+        description: route-quote
     post:
       operationId: calculateQuote
       tags: [Cotações]
