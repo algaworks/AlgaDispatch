@@ -1,4 +1,4 @@
-# AlgaDispatch — projeto inicial
+# AlgaDispatch
 
 A central cadastra entregas, calcula preço e prazo por HTTP e envia eventos à expedição pelo Kafka.
 
