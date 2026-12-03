@@ -3,7 +3,7 @@ info:
   title: Eventos de entrega consumidos pela expedição
   version: 1.0.0
   description: >
-    Contrato Kafka do dispatch-worker. O delivery-api grava um evento de integração por
+    Contrato Kafka do dispatch-worker. O delivery grava um evento de integração por
     evento de domínio na mesma transação da entrega e o relay da outbox o publica.
 defaultContentType: application/json
 servers:
@@ -15,7 +15,7 @@ channels:
   deliveryEvents:
     address: dispatch.deliveries.v1
     description: >
-      Eventos publicados pelo delivery-api. Mensagens da mesma entrega usam a mesma chave.
+      Eventos publicados pelo delivery. Mensagens da mesma entrega usam a mesma chave.
       O relay pode reenviar uma mensagem com o mesmo eventId.
     servers:
       - $ref: '#/servers/local'

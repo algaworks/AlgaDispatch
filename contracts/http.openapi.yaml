@@ -5,11 +5,7 @@ info:
   description: Contrato HTTP da central de expedição do AlgaDispatch Lab.
 servers:
   - url: http://localhost:8080
-    description: delivery-api-load-balanced
-  - url: http://localhost:8081
-    description: route-quote
-  - url: http://localhost:8082
-    description: dispatch-worker
+    description: Nginx
 tags:
   - name: Entregas
     description: Criação, consulta, atualização e publicação de entregas.
@@ -19,9 +15,6 @@ tags:
     description: Consulta de atribuições de entregas na expedição.
 paths:
   /service-areas/{prefix}:
-    servers:
-      - url: http://localhost:8080
-        description: delivery-api
     get:
       operationId: getServiceArea
       tags: [Entregas]
@@ -44,9 +37,6 @@ paths:
                   name: {type: string}
         '400': {$ref: '#/components/responses/Problem'}
   /deliveries:
-    servers:
-      - url: http://localhost:8080
-        description: delivery-api
     get:
       operationId: listDeliveries
       tags: [Entregas]
@@ -100,9 +90,6 @@ paths:
         '503': {$ref: '#/components/responses/Problem'}
         '504': {$ref: '#/components/responses/Problem'}
   /deliveries/{deliveryId}:
-    servers:
-      - url: http://localhost:8080
-        description: delivery-api-load-balanced
     parameters:
       - $ref: '#/components/parameters/DeliveryId'
     get:
@@ -114,9 +101,6 @@ paths:
         '400': {$ref: '#/components/responses/Problem'}
         '404': {$ref: '#/components/responses/Problem'}
   /deliveries/{deliveryId}/destination:
-    servers:
-      - url: http://localhost:8080
-        description: delivery-api-load-balanced
     parameters:
       - $ref: '#/components/parameters/DeliveryId'
     put:
@@ -138,9 +122,6 @@ paths:
         '503': {$ref: '#/components/responses/Problem'}
         '504': {$ref: '#/components/responses/Problem'}
   /deliveries/{deliveryId}/publication:
-    servers:
-      - url: http://localhost:8080
-        description: delivery-api-load-balanced
     parameters:
       - $ref: '#/components/parameters/DeliveryId'
     post:
@@ -154,9 +135,6 @@ paths:
         '404': {$ref: '#/components/responses/Problem'}
         '409': {$ref: '#/components/responses/Problem'}
   /quotes:
-    servers:
-      - url: http://localhost:8081
-        description: route-quote
     post:
       operationId: calculateQuote
       tags: [Cotações]
@@ -171,9 +149,6 @@ paths:
               schema: {$ref: '#/components/schemas/Quote'}
         '400': {$ref: '#/components/responses/Problem'}
   /dispatches:
-    servers:
-      - url: http://localhost:8082
-        description: dispatch-worker
     get:
       operationId: listDispatches
       tags: [Expedições]
@@ -205,9 +180,6 @@ paths:
                     items: {$ref: '#/components/schemas/Dispatch'}
         '400': {$ref: '#/components/responses/Problem'}
   /dispatches/{deliveryId}:
-    servers:
-      - url: http://localhost:8082
-        description: dispatch-worker
     parameters:
       - $ref: '#/components/parameters/DeliveryId'
     get:

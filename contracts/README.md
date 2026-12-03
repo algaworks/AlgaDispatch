@@ -2,9 +2,7 @@
 
 ## HTTP
 
-[Contrato OpenAPI 3.1](http.openapi.yaml). A API e a expedição podem ser acessadas diretamente no laboratório. A cotação é uma interface interna, chamada pela API; sua porta local facilita o diagnóstico.
-
-A API na porta 8080 é acessada pelo Nginx, que distribui entre réplicas.
+[Contrato OpenAPI 3.1](http.openapi.yaml). O Nginx expõe as rotas de entregas, áreas de atendimento, cotação e expedição em `http://localhost:8080`. As requisições de entregas e áreas de atendimento são distribuídas entre as réplicas da Delivery. A Delivery também chama o Route Quote pela rede interna do Compose.
 
 | Fluxo | Operação | Sucesso |
 | --- | --- | --- |
@@ -24,7 +22,7 @@ Campos obrigatórios ausentes ou inválidos retornam `400`. Operações de escri
 
 [Contrato AsyncAPI 3.0](kafka.asyncapi.yaml), com headers, formatos dos três payloads, exemplos e DLT.
 
-O `delivery-api` publica em `dispatch.deliveries.v1` via outbox. A chave Kafka é o `deliveryId`. O header `__TypeId__` é obrigatório e identifica o contrato da mensagem. O header `idempotency-key` contém o `eventId`, que se mantém em reentregas.
+O `delivery` publica em `dispatch.deliveries.v1` via outbox. A chave Kafka é o `deliveryId`. O header `__TypeId__` é obrigatório e identifica o contrato da mensagem. O header `idempotency-key` contém o `eventId`, que se mantém em reentregas.
 
 | Evento de domínio | `__TypeId__` | Efeito no `dispatch-worker` |
 | --- | --- | --- |

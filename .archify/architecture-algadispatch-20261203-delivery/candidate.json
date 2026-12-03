@@ -4,12 +4,12 @@
   "meta": {
     "title": "Arquitetura do AlgaDispatch no laboratório",
     "locale": "pt-BR",
-    "output": ".archify/architecture-algadispatch-20261127-103559/algadispatch.html",
+    "output": ".archify/architecture-algadispatch-20261203-delivery/algadispatch.html",
     "quality_profile": "showcase",
     "repository": {
-      "url": "https://github.com/algaworks/AlgaDispatch-lab-inicial.git",
-      "revision": "6ba86c95d488e9e29185ea256c7d78fdcaf515e7",
-      "provider": "github"
+      "url": "git@github.com:algaworks/AlgaDispatch-inicial.git",
+      "revision": "88475203087f1b4e7d4186f6ddaf352818eb9559",
+      "link_mode": "local-only"
     },
     "translations": {
       "page.title": "Diagrama {title}",
@@ -547,22 +547,22 @@
         {
           "path": "frontend/nginx.conf",
           "line": 1,
-          "end_line": 21,
-          "label": "Rotas do frontend"
+          "end_line": 5,
+          "label": "Servidor de arquivos da central"
         },
         {
           "path": "frontend/src/api.ts",
           "line": 53,
           "end_line": 59,
-          "label": "Cliente HTTP no navegador"
+          "label": "Chamadas com prefixo /api"
         }
       ]
     },
     {
       "id": "balanceador",
       "type": "backend",
-      "label": "Balanceador Nginx",
-      "sublabel": "Menos conexões ativas",
+      "label": "Nginx",
+      "sublabel": "Entrada HTTP :8080",
       "pos": [
         336,
         164
@@ -575,21 +575,21 @@
         {
           "path": "config/nginx.conf",
           "line": 1,
-          "end_line": 20,
-          "label": "Distribuição de requisições"
+          "end_line": 8,
+          "label": "Balanceamento da Delivery"
         },
         {
           "path": "docker-compose.apps.yml",
-          "line": 60,
-          "end_line": 68,
-          "label": "Serviço no Compose"
+          "line": 59,
+          "end_line": 64,
+          "label": "Entrada HTTP e configuração"
         }
       ]
     },
     {
-      "id": "delivery-api",
+      "id": "delivery",
       "type": "backend",
-      "label": "Delivery API",
+      "label": "Delivery",
       "sublabel": "Entregas e áreas • 2 réplicas",
       "pos": [
         596,
@@ -637,8 +637,8 @@
         {
           "path": "docker-compose.apps.yml",
           "line": 5,
-          "end_line": 24,
-          "label": "URL do provedor e retentativas"
+          "end_line": 19,
+          "label": "Provedor e retentativas"
         },
         {
           "path": "microservices/route-quote/src/main/java/com/algaworks/algadispatch/quote/application/quote/QuoteApplicationService.java",
@@ -701,12 +701,6 @@
           "line": 74,
           "end_line": 84,
           "label": "Serviço Redis"
-        },
-        {
-          "path": "README.md",
-          "line": 19,
-          "end_line": 19,
-          "label": "TTL e cache compartilhado"
         }
       ]
     },
@@ -728,7 +722,7 @@
           "path": "docker-compose.yml",
           "line": 19,
           "end_line": 32,
-          "label": "Banco da Delivery API"
+          "label": "Banco da Delivery"
         },
         {
           "path": "microservices/delivery-api/src/main/java/com/algaworks/algadispatch/delivery/infrastructure/outbox/OutboxRecorder.java",
@@ -748,7 +742,7 @@
       "id": "outbox-relay",
       "type": "backend",
       "label": "Relay da outbox",
-      "sublabel": "Agendado na Delivery API",
+      "sublabel": "Agendado na Delivery",
       "pos": [
         596,
         423
@@ -834,8 +828,8 @@
         },
         {
           "path": "docker-compose.apps.yml",
-          "line": 70,
-          "end_line": 91,
+          "line": 69,
+          "end_line": 80,
           "label": "Banco e broker da expedição"
         }
       ]
@@ -867,6 +861,28 @@
           "label": "Leitura da visão da expedição"
         }
       ]
+    },
+    {
+      "id": "cliente-http",
+      "type": "external",
+      "label": "Cliente HTTP",
+      "sublabel": "Acesso direto às APIs",
+      "pos": [
+        336,
+        40
+      ],
+      "size": [
+        170,
+        58
+      ],
+      "sources": [
+        {
+          "path": "contracts/http.openapi.yaml",
+          "line": 1,
+          "end_line": 12,
+          "label": "Contrato HTTP do laboratório"
+        }
+      ]
     }
   ],
   "connections": [
@@ -881,23 +897,37 @@
       "id": "api-proxy",
       "from": "central-web",
       "to": "balanceador",
-      "label": "HTTP • entregas e áreas",
+      "label": "HTTP • remove /api",
       "variant": "emphasis",
       "fromSide": "right",
       "toSide": "left"
     },
     {
+      "id": "acesso-http",
+      "from": "cliente-http",
+      "to": "balanceador",
+      "label": "HTTP :8080",
+      "variant": "emphasis"
+    },
+    {
+      "id": "proxy-cotacao",
+      "from": "balanceador",
+      "to": "route-quote",
+      "label": "/quotes",
+      "variant": "emphasis"
+    },
+    {
       "id": "replicas",
       "from": "balanceador",
-      "to": "delivery-api",
-      "label": "HTTP",
+      "to": "delivery",
+      "label": "Entregas e áreas",
       "variant": "emphasis",
       "fromSide": "right",
       "toSide": "left"
     },
     {
       "id": "solicita-cotacao",
-      "from": "delivery-api",
+      "from": "delivery",
       "to": "route-quote",
       "label": "POST /quotes"
     },
@@ -909,13 +939,13 @@
     },
     {
       "id": "cache-areas",
-      "from": "delivery-api",
+      "from": "delivery",
       "to": "redis",
       "label": "Cache, se ativo"
     },
     {
       "id": "grava-entrega",
-      "from": "delivery-api",
+      "from": "delivery",
       "to": "delivery-db",
       "label": "SQL • entrega + outbox"
     },
@@ -943,9 +973,10 @@
     },
     {
       "id": "le-expedicao",
-      "from": "central-web",
+      "from": "balanceador",
       "to": "dispatch-worker",
-      "label": "GET /dispatches"
+      "label": "/dispatches",
+      "variant": "emphasis"
     },
     {
       "id": "persiste-expedicao",
@@ -957,9 +988,18 @@
   "cards": [
     {
       "dot": "cyan",
+      "title": "Entrada HTTP",
+      "items": [
+        "O Nginx recebe as chamadas na porta 8080. Encaminha /deliveries e /service-areas à Delivery por menor número de conexões ativas, /quotes ao Route Quote e /dispatches ao Dispatch Worker.",
+        "A central web mantém a porta 5173 e encaminha /api/ ao Nginx, removendo o prefixo. A chamada da Delivery ao Route Quote usa a rede interna do Compose.",
+        "O roteamento mostrado corresponde à configuração atual do projeto em config/nginx.conf, frontend/nginx.conf e docker-compose.apps.yml. As referências de código apontam para a revisão Git de base."
+      ]
+    },
+    {
+      "dot": "cyan",
       "title": "Cotação antes de gravar",
       "items": [
-        "A Delivery API consulta preço e prazo ao criar o rascunho e quando o destino muda. O Route Quote chama o provedor simulado por HTTP.",
+        "A Delivery consulta preço e prazo ao criar o rascunho e quando o destino muda. O Route Quote chama o provedor simulado por HTTP.",
         "As réplicas compartilham no Redis o cache de áreas por prefixo de CEP. A API consulta o PostgreSQL quando o cache está desativado ou não tem a chave."
       ]
     },
@@ -967,7 +1007,7 @@
       "dot": "violet",
       "title": "Da entrega ao Kafka",
       "items": [
-        "A Delivery API grava a entrega e o evento na mesma transação. O relay usa ShedLock entre as réplicas, lê as pendências e remove a mensagem da outbox após a confirmação do Kafka.",
+        "A Delivery grava a entrega e o evento na mesma transação. O relay usa ShedLock entre as réplicas, lê as pendências e remove a mensagem da outbox após a confirmação do Kafka.",
         "O tópico recebe eventos de rascunho, publicação e alteração de destino. O relay pode reenviar uma mensagem com o mesmo eventId."
       ]
     },

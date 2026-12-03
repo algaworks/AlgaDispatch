@@ -4,7 +4,7 @@ A central cadastra entregas, calcula preço e prazo por HTTP e envia eventos à 
 
 ## Subir o projeto
 
-É necessário Docker com Compose. Deixe livres as portas 5173, 8080 a 8083, 5433, 5434, 6379 e 9092. O primeiro build baixa as dependências e pode demorar alguns minutos.
+É necessário Docker com Compose. Deixe livres as portas 5173, 8080, 8083, 5433, 5434, 6379 e 9092. O primeiro build baixa as dependências e pode demorar alguns minutos.
 
 ```powershell
 docker compose -f docker-compose.apps.yml up --build -d --wait --wait-timeout 300
@@ -16,11 +16,15 @@ A lista filtra entregas pelo prefixo do CEP de destino e exibe o nome do entrega
 
 [Contratos HTTP e Kafka](contracts/README.md)
 
-O Nginx atende na porta 8080 e distribui requisições entre duas réplicas da API. As portas 8081, 8082 e 8083 atendem o serviço de cotação, o worker de expedição e o provedor simulado. PostgreSQL, Kafka e Redis sobem com o ambiente. As duas réplicas compartilham no Redis o cache de consultas de áreas de atendimento.
+[Diagrama de arquitetura](.archify/architecture-algadispatch-20261203-delivery/algadispatch.html)
+
+O Nginx é o ponto de entrada HTTP dos três microsserviços em `http://localhost:8080`. Ele distribui `/deliveries` e `/service-areas` entre as duas réplicas da Delivery, encaminha `/quotes` ao Route Quote e `/dispatches` ao Dispatch Worker. A central web encaminha as chamadas sob `/api/` ao mesmo Nginx.
+
+A Delivery chama o Route Quote pela rede interna do Compose. O provedor simulado está disponível na porta 8083 para diagnóstico. PostgreSQL, Kafka e Redis sobem com o ambiente. As duas réplicas compartilham no Redis o cache de consultas de áreas de atendimento.
 
 ```powershell
 docker compose -f docker-compose.apps.yml ps
-docker compose -f docker-compose.apps.yml logs -f delivery-api route-quote dispatch-worker
+docker compose -f docker-compose.apps.yml logs -f delivery route-quote dispatch-worker
 docker compose -f docker-compose.apps.yml down
 ```
 

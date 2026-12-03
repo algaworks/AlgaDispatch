@@ -9,9 +9,7 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api/service-areas': { target: 'http://127.0.0.1:8080', rewrite },
-      '/api/deliveries': { target: 'http://127.0.0.1:8080', rewrite },
-      '/api/dispatches': { target: 'http://127.0.0.1:8082', rewrite },
+      '/api/': { target: 'http://127.0.0.1:8080', rewrite },
     },
   },
 })

@@ -2,7 +2,7 @@ server:
   port: ${PORT:8080}
 spring:
   mvc.problemdetails.enabled: true
-  application.name: delivery-api
+  application.name: delivery
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/delivery_db}
     username: ${DATABASE_USER:delivery}
