@@ -52,3 +52,9 @@ app.messaging.outbox:
   backoff: 5s
   max-attempts: 10
   batch-deadline: 3m
+
+management:
+  endpoints.web.exposure.include: health,metrics
+  endpoint.health:
+    show-details: always
+    probes.enabled: true

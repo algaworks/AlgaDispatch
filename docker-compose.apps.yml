@@ -54,6 +54,8 @@ services:
         condition: service_healthy
       route-quote:
         condition: service_healthy
+    ports:
+      - "127.0.0.1::8080"
 
   load-balancer:
     image: nginx:1.27.5-alpine
