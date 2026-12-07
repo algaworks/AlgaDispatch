@@ -17,6 +17,7 @@ services:
       LAB_QUOTE_RESILIENCE_JITTER: ${QUOTE_RETRY_JITTER:-50ms}
       LAB_QUOTE_RESILIENCE_BREAKER_ENABLED: ${QUOTE_BREAKER_ENABLED:-false}
       SPRING_PROFILES_ACTIVE: ${QUOTE_PROFILES:-baseline}
+      OTEL_COLLECTOR_URL: http://collector:4318
     expose: ['8081']
 
   delivery:
@@ -84,6 +85,7 @@ services:
       DISPATCH_CONCURRENCY: ${DISPATCH_CONCURRENCY:-1}
       SPRING_PROFILES_ACTIVE: ${DISPATCH_PROFILES:-baseline}
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:29092}
+      OTEL_COLLECTOR_URL: http://collector:4318
     expose: ['8082']
     depends_on:
       dispatch-postgres:
