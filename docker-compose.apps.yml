@@ -37,6 +37,7 @@ services:
       LAB_ERROR_EVERY: ${LAB_ERROR_EVERY:-0}
       LAB_ERROR_FIXED: ${LAB_ERROR_FIXED:-false}
       SPRING_PROFILES_ACTIVE: ${DELIVERY_PROFILES:-baseline}
+      OTEL_COLLECTOR_URL: http://collector:4318
       # SPRING_PROFILES_ACTIVE: baseline
     expose: ['8080']
     deploy:

@@ -58,3 +58,11 @@ management:
   endpoint.health:
     show-details: always
     probes.enabled: true
+  otlp.metrics.export:
+    url: ${OTEL_COLLECTOR_URL:http://localhost:4318}/v1/metrics
+    step: 5s
+  opentelemetry.resource-attributes:
+    service.name: ${spring.application.name}
+    service.instance.id: ${HOSTNAME:${spring.application.name}-local}
+  tracing.export.otlp.enabled: false
+  logging.export.otlp.enabled: false
