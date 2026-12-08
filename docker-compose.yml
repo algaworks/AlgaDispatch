@@ -100,8 +100,15 @@ services:
     command: ['--config=/etc/otelcol/config.yml']
     ports:
       - '4318:4318'
+      - '8889:8889'
     volumes:
       - ./observability/collector.yml:/etc/otelcol/config.yml:ro
+  prometheus:
+    image: prom/prometheus:v3.4.1
+    ports:
+      - '9090:9090'
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
 volumes:
   kafka_data:
   dispatch_data:
