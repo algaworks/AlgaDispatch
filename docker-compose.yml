@@ -109,6 +109,7 @@ services:
       - '9090:9090'
     volumes:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
   grafana:
     image: grafana/grafana:12.0.2
     ports:
@@ -119,8 +120,28 @@ services:
     volumes:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+  loki:
+    image: grafana/loki:3.5.1
+    command: ['-config.file=/etc/loki/loki.yml']
+    ports:
+      - '3100:3100'
+    volumes:
+      - ./observability/loki.yml:/etc/loki/loki.yml:ro
+      - loki_data:/loki
+  tempo:
+    image: grafana/tempo:2.8.1
+    command:
+      - '-config.file=/etc/tempo/tempo.yml'
+    ports:
+      - '3200:3200'
+    volumes:
+      - ./observability/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo_data:/var/tempo
 volumes:
   kafka_data:
   dispatch_data:
   delivery_data:
   redis_data:
+  loki_data:
+  tempo_data:
+  prometheus_data:
