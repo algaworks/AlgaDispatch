@@ -5,6 +5,8 @@ spring:
   jackson.deserialization.fail-on-unknown-properties: true
 lab.quote.provider.mode: http
 
+logging.structured.format.console: ecs
+
 management:
   endpoints.web.exposure.include: health,metrics
   endpoint.health.probes.enabled: true
@@ -14,8 +16,11 @@ management:
   opentelemetry.resource-attributes:
     service.name: ${spring.application.name}
     service.instance.id: ${HOSTNAME:${spring.application.name}-local}
-  tracing.export.otlp.enabled: false
-  logging.export.otlp.enabled: false
+  tracing.export.otlp.enabled: true
+  logging.export.otlp.enabled: true
+  tracing.sampling.probability: 1.0 # Todos os traces
+  opentelemetry.logging.export.otlp.endpoint: ${OTEL_COLLECTOR_URL:http://localhost:4318}/v1/logs
+  opentelemetry.tracing.export.otlp.endpoint: ${OTEL_COLLECTOR_URL:http://localhost:4318}/v1/traces
   metrics.distribution:
     percentiles-histogram.http.server.requests: true
 
