@@ -34,6 +34,7 @@ spring:
     listener:
       ack-mode: manual_immediate
       concurrency: ${DISPATCH_CONCURRENCY:1}
+      observation-enabled: true
 app.messaging.kafka:
   delivery-events-topic-name: ${DISPATCH_EVENTS_TOPIC:dispatch.deliveries.v1}
   delivery-events-consumer-group: ${DISPATCH_EVENTS_GROUP:dispatch-worker}

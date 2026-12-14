@@ -2,6 +2,8 @@ package com.algaworks.algadispatch.delivery.infrastructure.outbox;
 
 import java.time.Duration;
 import java.util.Map;
+
+import io.micrometer.observation.ObservationRegistry;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -30,7 +32,9 @@ public class OutboxConfig {
   @Bean(defaultCandidate = false)
   @ConditionalOnProperty(name = "app.messaging.outbox.dispatcher.enabled", havingValue = "true")
   public KafkaTemplate<String, byte[]> outboxKafkaTemplate(
-      ProducerFactory<String, byte[]> producerFactory, OutboxProperties properties) {
+      ProducerFactory<String, byte[]> producerFactory, OutboxProperties properties,
+      ObservationRegistry observationRegistry,
+      @Value("${spring.kafka.tempalte.observation-enabled:false}") boolean observationEnabled) {
     var producer = producerFactory.getConfigurationProperties();
     var deliveryTimeout = timeout(producer, ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, 120_000);
     var maxBlock = timeout(producer, ProducerConfig.MAX_BLOCK_MS_CONFIG, 60_000);
@@ -47,7 +51,10 @@ public class OutboxConfig {
           "Outbox batch-deadline + max.block.ms + send-timeout must fit the lock");
     }
 
-    return new KafkaTemplate<>(producerFactory);
+    KafkaTemplate<String, byte[]> kafkaTemplate = new KafkaTemplate<>(producerFactory);
+    kafkaTemplate.setObservationEnabled(observationEnabled);
+    kafkaTemplate.setObservationRegistry(observationRegistry);
+    return kafkaTemplate;
   }
 
   private Duration timeout(Map<String, Object> producer, String key, long defaultMillis) {

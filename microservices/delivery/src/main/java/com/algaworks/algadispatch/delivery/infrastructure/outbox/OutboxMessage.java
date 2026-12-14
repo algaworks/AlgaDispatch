@@ -57,13 +57,21 @@ public class OutboxMessage implements Persistable<UUID> {
   @Column(name = "failed_at")
   private OffsetDateTime failedAt;
 
+  @Column(name = "traceparent")
+  private String traceparent;
+
+  @Column(name = "tracestate")
+  private String tracestate;
+
   @Builder
   public OutboxMessage(
       String channelName,
       String aggregateId,
       String messageType,
       String payload,
-      UUID idempotencyKey) {
+      UUID idempotencyKey,
+      String traceparent,
+      String tracestate) {
     this.id = ID_GENERATOR.generate();
     this.createdAt = OffsetDateTime.now();
     this.nextAttemptAt = this.createdAt;
@@ -72,6 +80,8 @@ public class OutboxMessage implements Persistable<UUID> {
     this.messageType = messageType;
     this.payload = payload;
     this.idempotencyKey = idempotencyKey;
+    this.traceparent = traceparent;
+    this.tracestate = tracestate;
   }
 
   // O id nasce no construtor; sem isto o Spring Data faria merge (um SELECT antes do INSERT).

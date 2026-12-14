@@ -2,10 +2,14 @@ package com.algaworks.algadispatch.delivery.infrastructure.outbox;
 
 import com.algaworks.algadispatch.delivery.application.delivery.integration.MessagePublishingException;
 import com.algaworks.algadispatch.delivery.infrastructure.kafka.KafkaConfig;
+import io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator;
+import io.opentelemetry.context.Context;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Validator;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.SerializationException;
@@ -30,6 +34,10 @@ public class OutboxRecorder {
     Object message = draft.payload();
     validate(message);
 
+    Map<String, String> trace = new HashMap<>();
+
+    W3CTraceContextPropagator.getInstance().inject(Context.current(), trace, Map::put);
+
     RecordHeaders headers = new RecordHeaders();
     byte[] payload;
     try {
@@ -45,6 +53,8 @@ public class OutboxRecorder {
             .messageType(readMessageType(headers, draft.expectedMessageType()))
             .idempotencyKey(draft.idempotencyKey())
             .payload(new String(payload, StandardCharsets.UTF_8))
+            .traceparent(trace.get("traceparent"))
+            .tracestate(trace.get("tracestate"))
             .build();
 
     repository.save(outboxMessage);

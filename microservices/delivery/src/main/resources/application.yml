@@ -8,6 +8,7 @@ spring:
     username: ${DATABASE_USER:delivery}
     password: ${DATABASE_PASSWORD:delivery}
   kafka:
+    template.observation-enabled: true
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     properties:
       spring.json.type.mapping: >-
