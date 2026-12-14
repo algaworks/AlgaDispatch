@@ -4,6 +4,8 @@ import java.time.OffsetDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import com.algaworks.algadispatch.delivery.infrastructure.telemetry.IgnoreMethodObservation;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.core.LockAssert;
@@ -30,6 +32,7 @@ public class OutboxDispatcher {
       initialDelayString = "${app.messaging.outbox.poll-interval:PT5S}",
       fixedDelayString = "${app.messaging.outbox.poll-interval:PT5S}")
   @SchedulerLock(name = "outboxDispatcher", lockAtMostFor = OutboxProperties.LOCK_AT_MOST_FOR)
+  @IgnoreMethodObservation
   public void dispatch() {
     LockAssert.assertLocked();
     OffsetDateTime deadline = OffsetDateTime.now().plus(properties.getBatchDeadline());
