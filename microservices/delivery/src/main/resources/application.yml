@@ -7,6 +7,7 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/delivery_db}
     username: ${DATABASE_USER:delivery}
     password: ${DATABASE_PASSWORD:delivery}
+    hikari.pool-name: delivery_db
   kafka:
     template.observation-enabled: true
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
@@ -32,6 +33,8 @@ quote:
   base-url: ${QUOTE_BASE_URL:http://localhost:8081}
   timeout: ${QUOTE_TIMEOUT:3s}
 
+jdbc.includes: CONNECTION,QUERY
+jdbc.datasource-proxy.include-parameter-values: false
 
 app.messaging.kafka:
   delivery-events-topic-name: ${DISPATCH_EVENTS_TOPIC:dispatch.deliveries.v1}

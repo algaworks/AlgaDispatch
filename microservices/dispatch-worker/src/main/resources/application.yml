@@ -7,6 +7,7 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5434/dispatch_db}
     username: ${DATABASE_USER:dispatch}
     password: ${DATABASE_PASSWORD:dispatch}
+    hikari.pool-name: dispatch_db
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     properties:
@@ -41,6 +42,9 @@ app.messaging.kafka:
   dlt-partitions: ${DISPATCH_DLT_PARTITIONS:3}
   dlt-replicas: ${DISPATCH_DLT_REPLICAS:1}
   dlt-min-isr: ${DISPATCH_DLT_MIN_ISR:1}
+
+jdbc.includes: CONNECTION,QUERY
+jdbc.datasource-proxy.include-parameter-values: false
 
 logging.structured.format.console: ecs
 
