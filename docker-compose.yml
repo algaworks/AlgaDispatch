@@ -117,9 +117,14 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SMTP_ENABLED: 'true'
+      GF_SMTP_HOST: mailpit:1025
+      GF_SMTP_FROM_ADDRESS: grafana@algadispatch.test
+      GF_SMTP_FROM_NAME: AlgaDispatch
     volumes:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
   loki:
     image: grafana/loki:3.5.1
     command: ['-config.file=/etc/loki/loki.yml']
@@ -137,6 +142,10 @@ services:
     volumes:
       - ./observability/tempo.yml:/etc/tempo/tempo.yml:ro
       - tempo_data:/var/tempo
+  mailpit:
+    image: axllent/mailpit:v1.27.5
+    ports:
+      - '8025:8025'
 volumes:
   kafka_data:
   dispatch_data:
@@ -145,3 +154,4 @@ volumes:
   loki_data:
   tempo_data:
   prometheus_data:
+  grafana_data:
