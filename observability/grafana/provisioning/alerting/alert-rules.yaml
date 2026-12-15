@@ -1,0 +1,72 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: Validar criação de delivery a cada 10 segundos
+      folder: AlgaDispatch
+      interval: 10s
+      rules:
+        - uid: eg7cqp712bgu8b
+          title: p95 por endpoint (ms)
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 900
+                to: 0
+              datasourceUid: prometheus
+              model:
+                adhocFilters: []
+                datasource:
+                    type: prometheus
+                    uid: prometheus
+                disableTextWrap: false
+                editorMode: builder
+                expr: histogram_quantile(0.95, sum by(le) (rate(http_server_requests_milliseconds_bucket{method="POST", uri="/deliveries"}[1m])))
+                fullMetaSearch: false
+                includeNullMetadata: true
+                instant: true
+                interval: ""
+                intervalMs: 5000
+                legendFormat: '{{job}} · {{method}} {{uri}}'
+                maxDataPoints: 43200
+                range: false
+                refId: A
+                useBackend: false
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 300
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          dashboardUid: algadispatch-red-jvm
+          panelId: 3
+          noDataState: OK
+          execErrState: Error
+          for: 10s
+          annotations:
+            __dashboardUid__: algadispatch-red-jvm
+            __panelId__: "3"
+            summary: O p95 da criação de entregas passou de 300ms
+          labels: {}
+          isPaused: false
+          notification_settings:
+            receiver: Plantão AlgaDispatch

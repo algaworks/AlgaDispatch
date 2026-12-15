@@ -1,0 +1,11 @@
+apiVersion: 1
+contactPoints:
+    - orgId: 1
+      name: Plantão AlgaDispatch
+      receivers:
+        - uid: dg7cpzij9pce8b
+          type: email
+          settings:
+            addresses: plantao@algadispatch.test
+            singleEmail: false
+          disableResolveMessage: false
