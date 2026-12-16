@@ -1,13 +1,5 @@
 services:
 
-  collector:
-    image: otel/opentelemetry-collector-contrib:0.128.0
-    command: ['--config=/etc/otelcol/config.yml']
-    ports:
-      - '4318:4318'
-      - '8889:8889'
-    volumes:
-      - ./observability/collector.yml:/etc/otelcol/config.yml:ro
   prometheus:
     image: prom/prometheus:v3.4.1
     ports:

@@ -6,6 +6,11 @@ receivers:
 processors:
   batch:
     timeout: 1s
+  filter/span_events:
+    error_mode: ignore
+    traces:
+      spanevent:
+        - 'name != "exception"'
 exporters:
   prometheus:
     endpoint: 0.0.0.0:8889
@@ -29,4 +34,8 @@ service:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [otlphttp/tempo, otlphttp/elastic]
+      exporters: [otlphttp/tempo]
+    traces/elastic:
+      receivers: [otlp]
+      processors: [filter/span_events, batch]
+      exporters: [otlphttp/elastic]
