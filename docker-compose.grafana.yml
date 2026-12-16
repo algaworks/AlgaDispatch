@@ -1,0 +1,54 @@
+services:
+
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.128.0
+    command: ['--config=/etc/otelcol/config.yml']
+    ports:
+      - '4318:4318'
+      - '8889:8889'
+    volumes:
+      - ./observability/collector.yml:/etc/otelcol/config.yml:ro
+  prometheus:
+    image: prom/prometheus:v3.4.1
+    ports:
+      - '9090:9090'
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+  grafana:
+    image: grafana/grafana:12.0.2
+    ports:
+      - '3000:3000'
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SMTP_ENABLED: 'true'
+      GF_SMTP_HOST: mailpit:1025
+      GF_SMTP_FROM_ADDRESS: grafana@algadispatch.test
+      GF_SMTP_FROM_NAME: AlgaDispatch
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+  loki:
+    image: grafana/loki:3.5.1
+    command: ['-config.file=/etc/loki/loki.yml']
+    ports:
+      - '3100:3100'
+    volumes:
+      - ./observability/loki.yml:/etc/loki/loki.yml:ro
+      - loki_data:/loki
+  tempo:
+    image: grafana/tempo:2.8.1
+    command:
+      - '-config.file=/etc/tempo/tempo.yml'
+    ports:
+      - '3200:3200'
+    volumes:
+      - ./observability/tempo.yml:/etc/tempo/tempo.yml:ro
+      - tempo_data:/var/tempo
+volumes:
+  loki_data:
+  tempo_data:
+  prometheus_data:
+  grafana_data:
